@@ -1,4 +1,6 @@
 import React from "react";
+import { useEffect, useState, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import "./Login.css";
 
@@ -15,7 +17,7 @@ export default function RegisterPage() {
           Registar Empresa
         </h2>
 
-        <form className="flex flex-col gap-4">
+        <form className="flex flex-col gap-4 max-h-[70vh] overflow-y-auto pr-2 no-scrollbar">
           {/* Nome da Empresa */}
           <div className="flex flex-col w-full">
             <label className="text-green-700 font-medium mb-1">
@@ -28,6 +30,15 @@ export default function RegisterPage() {
             />
           </div>
 
+          {/* Email */}
+          <div className="flex flex-col w-full">
+            <label className="text-green-700 font-medium mb-1">Email</label>
+            <input
+              type="email"
+              className="p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500 text-black"
+              placeholder="Digite o email"
+            />
+          </div>
           {/* NIF */}
           <div className="flex flex-col w-full">
             <label className="text-green-700 font-medium mb-1">NIF</label>
@@ -46,6 +57,28 @@ export default function RegisterPage() {
               className="p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500 text-black"
               placeholder="Número de contacto"
             />
+          </div>
+          {/* Senha + Confirmar Senha Inline */}
+          <div className="grid grid-cols-2 gap-4 w-full">
+            <div className="flex flex-col w-full">
+              <label className="text-green-700 font-medium mb-1">Senha</label>
+              <input
+                type="password"
+                className="p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500 text-black"
+                placeholder="Digite a senha"
+              />
+            </div>
+
+            <div className="flex flex-col w-full">
+              <label className="text-green-700 font-medium mb-1">
+                Confirmar Senha
+              </label>
+              <input
+                type="password"
+                className="p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500 text-black"
+                placeholder="Confirme a senha"
+              />
+            </div>
           </div>
 
           {/* Série */}
