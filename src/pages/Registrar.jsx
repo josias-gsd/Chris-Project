@@ -39,27 +39,9 @@ export default function RegisterPage() {
               placeholder="Digite o email"
             />
           </div>
-          {/* NIF */}
-          <div className="flex flex-col w-full">
-            <label className="text-green-700 font-medium mb-1">NIF</label>
-            <input
-              type="text"
-              className="p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500 text-black"
-              placeholder="NIF da empresa"
-            />
-          </div>
 
-          {/* Contacto */}
-          <div className="flex flex-col w-full">
-            <label className="text-green-700 font-medium mb-1">Contacto</label>
-            <input
-              type="text"
-              className="p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500 text-black"
-              placeholder="Número de contacto"
-            />
-          </div>
           {/* Senha + Confirmar Senha Inline */}
-          <div className="grid grid-cols-2 gap-4 w-full">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 w-full">
             <div className="flex flex-col w-full">
               <label className="text-green-700 font-medium mb-1">Senha</label>
               <input
@@ -79,6 +61,26 @@ export default function RegisterPage() {
                 placeholder="Confirme a senha"
               />
             </div>
+          </div>
+
+          {/* NIF */}
+          <div className="flex flex-col w-full">
+            <label className="text-green-700 font-medium mb-1">NIF</label>
+            <input
+              type="text"
+              className="p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500 text-black"
+              placeholder="NIF da empresa"
+            />
+          </div>
+
+          {/* Contacto */}
+          <div className="flex flex-col w-full">
+            <label className="text-green-700 font-medium mb-1">Contacto</label>
+            <input
+              type="text"
+              className="p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500 text-black"
+              placeholder="Número de contacto"
+            />
           </div>
 
           {/* Série */}
