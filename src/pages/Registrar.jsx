@@ -1,10 +1,45 @@
 import React from "react";
 import { useEffect, useState, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+
+import api from "../services/api";
+
 import { motion } from "framer-motion";
 import "./Login.css";
 
 export default function RegisterPage() {
+  const inputNome = useRef();
+  const inputEmail = useRef();
+  const inputNif = useRef();
+  const inputContacto = useRef();
+  const inputPassword = useRef();
+  const inputSerie = useRef();
+  const inputDescricao = useRef();
+  const inputRegime = useRef();
+
+  async function registrar() {
+    try {
+      const formData = new FormData();
+      formData.append("name", inputNome.current.value);
+      formData.append("email", inputEmail.current.value);
+      formData.append("password", inputPassword.current.value);
+      formData.append("nif", inputNif.current.value);
+      formData.append("contacto", inputContacto.current.value);
+      formData.append("serie", inputSerie.current.value);
+      formData.append("descricao", inputDescricao.current.value);
+      formData.append("regime", inputRegime.current.checked);
+
+      const res = await api.post("/cadastrar", formData, {
+        headers: { "Content-Type": "application/json" },
+      });
+
+      const novoId = res.data.id;
+      console.log(novoId);
+      //navigate(`/tela/${novoId}`);
+    } catch (err) {
+      console.error("Erro ao registrar:", err);
+      alert("Erro ao enviar dados. Verifique o console para mais detalhes.");
+    }
+  }
   return (
     <div className="w-screen min-h-screen flex items-center justify-center bg-white p-4">
       <motion.div
@@ -25,6 +60,7 @@ export default function RegisterPage() {
             </label>
             <input
               type="text"
+              ref={inputNome}
               className="p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500 text-black"
               placeholder="Digite o nome da empresa"
             />
@@ -35,6 +71,7 @@ export default function RegisterPage() {
             <label className="text-green-700 font-medium mb-1">Email</label>
             <input
               type="email"
+              ref={inputEmail}
               className="p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500 text-black"
               placeholder="Digite o email"
             />
@@ -46,6 +83,7 @@ export default function RegisterPage() {
               <label className="text-green-700 font-medium mb-1">Senha</label>
               <input
                 type="password"
+                ref={inputPassword}
                 className="p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500 text-black"
                 placeholder="Digite a senha"
               />
@@ -68,6 +106,7 @@ export default function RegisterPage() {
             <label className="text-green-700 font-medium mb-1">NIF</label>
             <input
               type="text"
+              ref={inputNif}
               className="p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500 text-black"
               placeholder="NIF da empresa"
             />
@@ -77,7 +116,8 @@ export default function RegisterPage() {
           <div className="flex flex-col w-full">
             <label className="text-green-700 font-medium mb-1">Contacto</label>
             <input
-              type="text"
+              type="tel"
+              ref={inputContacto}
               className="p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500 text-black"
               placeholder="Número de contacto"
             />
@@ -88,6 +128,7 @@ export default function RegisterPage() {
             <label className="text-green-700 font-medium mb-1">Sua Série</label>
             <input
               type="text"
+              ref={inputSerie}
               className="p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500 text-black"
               placeholder="Ex: A1, B2..."
             />
@@ -99,6 +140,7 @@ export default function RegisterPage() {
               Descrição da Actividade
             </label>
             <textarea
+              ref={inputDescricao}
               className="p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500 text-black h-24"
               placeholder="Descreva brevemente a actividade da empresa"
             ></textarea>
@@ -113,7 +155,11 @@ export default function RegisterPage() {
                   key={idx}
                   className="flex items-center gap-2 bg-gray-100 p-2 rounded-lg cursor-pointer hover:bg-gray-200"
                 >
-                  <input type="checkbox" className="w-4 h-4 text-green-600" />
+                  <input
+                    type="checkbox"
+                    ref={inputRegime}
+                    className="w-4 h-4 text-green-600"
+                  />
                   <span>{item}</span>
                 </label>
               ))}
@@ -122,6 +168,7 @@ export default function RegisterPage() {
 
           <button
             type="submit"
+            onClick={registrar}
             className="mt-4 bg-green-600 text-white hover:bg-green-700 font-semibold py-3 rounded-xl shadow-lg transition duration-300"
           >
             Registar

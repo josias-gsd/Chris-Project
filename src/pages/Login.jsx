@@ -1,9 +1,34 @@
 import React from "react";
 import { motion } from "framer-motion";
+import { useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./Login.css";
-import EntrouPage from "./Entrou";
+import api from "../services/api";
 
 export default function LoginPage() {
+  const inputNif = useRef();
+  const inputPassword = useRef();
+  const navigate = useNavigate();
+
+  async function login() {
+    try {
+      const formData = new FormData();
+      formData.append("nif", inputNif.current.value);
+
+      formData.append("password", inputPassword.current.value);
+
+      const res = await api.post("/login", formData, {
+        headers: { "Content-Type": "application/json" },
+      });
+
+      const novoId = res.data.id;
+      console.log(novoId);
+      navigate(`/dashboard`);
+    } catch (err) {
+      console.error("Erro ao registrar:", err);
+      alert("Erro ao enviar dados. Verifique o console para mais detalhes.");
+    }
+  }
   return (
     <div className="w-screen min-h-screen flex items-center justify-center bg-gradient-to-br from-green-400 via-green-500 to-green-700 p-4">
       <motion.div
@@ -20,7 +45,8 @@ export default function LoginPage() {
           <div className="flex flex-col w-full">
             <label className="text-gray-700 font-medium mb-1">NIF</label>
             <input
-              type="email"
+              type="text"
+              ref={inputNif}
               className="p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500 text-black"
               placeholder="Seu NIF"
             />
@@ -30,6 +56,7 @@ export default function LoginPage() {
             <label className="text-gray-700 font-medium mb-1">Senha</label>
             <input
               type="password"
+              ref={inputPassword}
               className="p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500 text-black"
               placeholder="Sua senha"
             />
@@ -42,7 +69,7 @@ export default function LoginPage() {
           </a>
           <button
             type="submit"
-            onClick={<EntrouPage />}
+            onClick={login}
             className="mt-4 bg-green-600 hover:bg-green-700 text-white font-semibold py-3 rounded-xl shadow-lg transition duration-300"
           >
             Entrar
