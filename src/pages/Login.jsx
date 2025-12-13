@@ -12,17 +12,18 @@ export default function LoginPage() {
 
   async function login() {
     try {
-      const formData = new FormData();
-      formData.append("nif", inputNif.current.value);
+      //const formData = new FormData();
+      // formData.append("nif", inputNif.current.value);
 
-      formData.append("password", inputPassword.current.value);
+      //formData.append("password", inputPassword.current.value);
 
-      const res = await api.post("/login", formData, {
-        headers: { "Content-Type": "application/json" },
+      const res = await api.post("/login", {
+        nif: inputNif.current.value,
+        password: inputPassword.current.value,
       });
 
-      const novoId = res.data.id;
-      console.log(novoId);
+      //const novoId = res.data.id;
+      console.log("olá entrou");
       navigate(`/dashboard`);
     } catch (err) {
       console.error("Erro ao registrar:", err);
@@ -68,7 +69,7 @@ export default function LoginPage() {
             Esqueceu a palavra-passe?
           </a>
           <button
-            type="submit"
+            type="button"
             onClick={login}
             className="mt-4 bg-green-600 hover:bg-green-700 text-white font-semibold py-3 rounded-xl shadow-lg transition duration-300"
           >
