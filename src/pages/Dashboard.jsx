@@ -1,6 +1,7 @@
 import "./Login.css";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import api from "../services/api";
 import {
   Search,
   ChevronDown,
@@ -15,13 +16,30 @@ import {
 export default function Dashboard() {
   const [openProfile, setOpenProfile] = useState(false);
   const [openSidebar, setOpenSidebar] = useState(false);
-
+  const [user, setUser] = useState(null);
   const launches = Array.from({ length: 12 }).map(() => ({
     id: Math.floor(1000 + Math.random() * 9000),
     date: "2025-01-12",
     invoice: "FT-" + Math.floor(10000 + Math.random() * 90000),
     total: (Math.random() * 1000 + 100).toFixed(2),
   }));
+
+  useEffect(() => {
+    async function loadUser() {
+      try {
+        const token = localStorage.getItem("token");
+        const res = await api.get("/ver", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        setUser(res.data);
+        console.log(user.name);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    loadUser();
+  }, []);
 
   const totalValue = launches
     .reduce((acc, l) => acc + Number(l.total), 0)
@@ -90,9 +108,7 @@ export default function Dashboard() {
             className="flex items-center gap-2 cursor-pointer"
             onClick={() => setOpenProfile(!openProfile)}
           >
-            <span className="font-medium text-gray-700 hidden sm:block">
-              Usuário
-            </span>
+            <span className="font-medium text-gray-700 hidden sm:block"></span>
             <ChevronDown className="w-4 h-4 text-gray-500" />
             <img
               src="https://i.pravatar.cc/40"
@@ -148,7 +164,7 @@ export default function Dashboard() {
           {/* GREETING + ADD */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
             <p className="text-gray-700 text-lg">
-              Olá, <span className="font-semibold">Usuário</span> 👋
+              Olá, <span className="font-semibold"></span> 👋
             </p>
             <button className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl cursor-pointer">
               <Plus className="w-4 h-4" /> Adicionar Lançamento
