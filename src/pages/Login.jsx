@@ -21,8 +21,9 @@ export default function LoginPage() {
         nif: inputNif.current.value,
         password: inputPassword.current.value,
       });
-      console.log(res.data.token);
-      localStorage.setItem("token", res.data.token);
+      console.log(res.data);
+
+      localStorage.setItem("token", res.data);
       //const novoId = res.data.id;
       console.log("olá entrou");
       navigate(`/dashboard`);
