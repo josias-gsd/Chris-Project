@@ -34,7 +34,7 @@ export default function RegisterPage() {
 
       const novoId = res.data.id;
       console.log(novoId);
-      //navigate(`/tela/${novoId}`);
+      navigate(`/`);
     } catch (err) {
       console.error("Erro ao registrar:", err);
       alert("Erro ao enviar dados. Verifique o console para mais detalhes.");

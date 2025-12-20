@@ -18,22 +18,124 @@ export default function Dashboard() {
   const [openSidebar, setOpenSidebar] = useState(false);
   const [openModal, setOpenModal] = useState(false);
   const [user, setUser] = useState(null);
-  const launches = Array.from({ length: 12 }).map(() => ({
-    id: Math.floor(1000 + Math.random() * 9000),
-    date: "2025-01-12",
-    invoice: "FT-" + Math.floor(10000 + Math.random() * 90000),
-    total: (Math.random() * 1000 + 100).toFixed(2),
-  }));
+  const [facturas, setFacturas] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [numero, setNumero] = useState("");
+  const [total, setTotal] = useState("");
+  const [editingFactura, setEditingFactura] = useState(null);
+
+  async function handleEditFactura() {
+    try {
+      const token = localStorage.getItem("token");
+
+      const res = await api.put(
+        `/actualizar/${editingFactura.id}`,
+        { numero, total },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      setFacturas((prev) =>
+        prev.map((f) => (f.id === editingFactura.id ? res.data : f))
+      );
+
+      setOpenModal(false);
+      setEditingFactura(null);
+      setNumero("");
+      setTotal("");
+    } catch (err) {
+      console.error("Erro ao editar factura:", err);
+    }
+  }
+
+  async function handleDeleteFactura(id) {
+    if (!confirm("Tem certeza que deseja eliminar esta factura?")) return;
+
+    try {
+      const token = localStorage.getItem("token");
+
+      await api.delete(`/deletar/${id}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      setFacturas((prev) => prev.filter((f) => f.id !== id));
+    } catch (err) {
+      console.error("Erro ao eliminar factura:", err);
+    }
+  }
+
+  async function handleCreateFactura() {
+    if (!numero || !total) {
+      alert("Preencha todos os campos");
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem("token");
+
+      const res = await api.post(
+        "/criar",
+        {
+          numero,
+          total,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      // adiciona a nova factura na tabela sem recarregar
+      setFacturas((prev) => [res.data, ...prev]);
+
+      // limpar modal
+      setNumero("");
+      setTotal("");
+      setOpenModal(false);
+    } catch (err) {
+      console.error("Erro ao criar factura:", err);
+      alert("Erro ao criar factura");
+    }
+  }
+
+  useEffect(() => {
+    async function loadFacturas() {
+      try {
+        const token = localStorage.getItem("token");
+
+        const res = await api.get("/ver", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        console.log("FACTURAS DO BACKEND 👉", res.data); // 🔥 DEBUG
+        setFacturas(res.data);
+      } catch (err) {
+        console.error("Erro ao buscar facturas:", err);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadFacturas();
+  }, []);
 
   useEffect(() => {
     async function loadUser() {
       try {
         const token = localStorage.getItem("token");
-        const res = await api.get("/ver", {
+        const res = await api.get("/eu", {
           headers: { Authorization: `Bearer ${token}` },
         });
         setUser(res.data);
-        console.log(res.data.name);
+        console.log(res.data);
       } catch (err) {
         console.error(err);
       }
@@ -42,8 +144,8 @@ export default function Dashboard() {
     loadUser();
   }, []);
 
-  const totalValue = launches
-    .reduce((acc, l) => acc + Number(l.total), 0)
+  const totalValue = facturas
+    .reduce((acc, factura) => acc + Number(factura.total), 0)
     .toFixed(2);
 
   return (
@@ -207,17 +309,37 @@ export default function Dashboard() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
-                      {launches.map((l) => (
-                        <tr key={l.id} className="hover:bg-gray-50">
-                          <td className="p-3">#{l.id}</td>
-                          <td className="p-3">{l.date}</td>
-                          <td className="p-3">{l.invoice}</td>
-                          <td className="p-3 font-semibold">{l.total} STN</td>
+                      {facturas.map((factura) => (
+                        <tr key={factura.id} className="hover:bg-gray-50">
+                          <td className="p-3">{factura.id}</td>
+                          <td className="p-3">
+                            {new Date(factura.date).toLocaleDateString("pt-PT")}
+                          </td>
+                          <td className="p-3">{factura.numero}</td>
+                          <td className="p-3 font-semibold">
+                            {factura.total} STN
+                          </td>
                           <td className="p-3 flex justify-end gap-2">
-                            <button className="p-2 rounded-lg bg-green-100 text-green-700 cursor-pointer">
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setEditingFactura(factura);
+                                setNumero(factura.numero);
+                                setTotal(factura.total);
+                                setOpenModal(true);
+                              }}
+                              className="p-2 rounded-lg bg-green-100 text-green-700 cursor-pointer"
+                            >
                               <Pencil className="w-4 h-4" />
                             </button>
-                            <button className="p-2 rounded-lg bg-red-100 text-red-600 cursor-pointer">
+
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDeleteFactura(factura.id);
+                              }}
+                              className="p-2 rounded-lg bg-red-100 text-red-600 cursor-pointer"
+                            >
                               <Trash2 className="w-4 h-4" />
                             </button>
                           </td>
@@ -249,22 +371,34 @@ export default function Dashboard() {
                 onClick={(e) => e.stopPropagation()}
               >
                 <h3 className="text-center text-xl font-bold mb-4">
-                  Adicionar Lançamento
+                  {editingFactura ? "Editar Factura" : "Adicionar Lançamento"}
                 </h3>
+
                 <div className="flex flex-col gap-3">
                   <input
                     type="text"
                     placeholder="Número da Factura"
+                    value={numero}
+                    onChange={(e) => setNumero(e.target.value)}
                     className="p-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500"
                   />
+
                   <input
                     type="number"
                     placeholder="Valor Total"
+                    value={total}
+                    onChange={(e) => setTotal(e.target.value)}
                     className="p-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 appearance-none"
                   />
-                  <button className="bg-green-600 hover:bg-green-700 text-white py-3 rounded-xl mt-2">
-                    Lançar
+                  <button
+                    onClick={
+                      editingFactura ? handleEditFactura : handleCreateFactura
+                    }
+                    className="bg-green-600 hover:bg-green-700 text-white py-3 rounded-xl mt-2"
+                  >
+                    {editingFactura ? "Atualizar" : "Lançar"}
                   </button>
+
                   <button
                     onClick={() => setOpenModal(false)}
                     className="text-sm text-gray-500 mt-1 hover:underline"
