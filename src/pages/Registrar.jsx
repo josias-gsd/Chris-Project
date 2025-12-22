@@ -178,7 +178,7 @@ export default function RegisterPage() {
         <p className="text-center text-green-700 mt-6 text-sm">
           Já tem conta?
           <a
-            href="/login"
+            href="/"
             className="text-green-700 font-semibold ml-1 hover:underline"
           >
             Entrar

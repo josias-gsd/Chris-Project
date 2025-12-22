@@ -24,6 +24,28 @@ export default function Dashboard() {
   const [total, setTotal] = useState("");
   const [editingFactura, setEditingFactura] = useState(null);
 
+  async function handleEnviarFacturas() {
+    const token = localStorage.getItem("token");
+
+    try {
+      await api.post("/enviar", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      // atualizar lista
+      setFacturas((prev) =>
+        prev.map((f) =>
+          f.status === "pendente" ? { ...f, status: "ENVIADA" } : f
+        )
+      );
+
+      alert("Facturas enviadas com sucesso!");
+    } catch (err) {
+      console.error(err);
+      alert("Erro ao enviar facturas");
+    }
+  }
+
   async function handleEditFactura() {
     try {
       const token = localStorage.getItem("token");
@@ -159,6 +181,9 @@ export default function Dashboard() {
             openSidebar && setOpenSidebar(false);
             openProfile && setOpenProfile(false);
             openModal && setOpenModal(false);
+            setEditingFactura(null);
+            setNumero("");
+            setTotal("");
           }}
         >
           {/* SIDEBAR */}
@@ -305,6 +330,8 @@ export default function Dashboard() {
                         <th className="p-3 text-left">Data</th>
                         <th className="p-3 text-left">Factura</th>
                         <th className="p-3 text-left">Total</th>
+                        <th className="p-3 text-left">Estado</th>
+
                         <th className="p-3 text-right">Ações</th>
                       </tr>
                     </thead>
@@ -319,6 +346,18 @@ export default function Dashboard() {
                           <td className="p-3 font-semibold">
                             {factura.total} STN
                           </td>
+                          <td className="p-3">
+                            {factura.status === "pendente" ? (
+                              <span className="text-yellow-600 font-semibold">
+                                Pendente
+                              </span>
+                            ) : (
+                              <span className="text-green-600 font-semibold">
+                                Enviada
+                              </span>
+                            )}
+                          </td>
+
                           <td className="p-3 flex justify-end gap-2">
                             <button
                               onClick={(e) => {
@@ -355,7 +394,10 @@ export default function Dashboard() {
                     Total do período:{" "}
                     <span className="text-green-700">{totalValue} STN</span>
                   </p>
-                  <button className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-xl cursor-pointer">
+                  <button
+                    onClick={handleEnviarFacturas}
+                    className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-xl cursor-pointer"
+                  >
                     Enviar
                   </button>
                 </div>
@@ -400,7 +442,12 @@ export default function Dashboard() {
                   </button>
 
                   <button
-                    onClick={() => setOpenModal(false)}
+                    onClick={() => {
+                      setOpenModal(false),
+                        setEditingFactura(null),
+                        setNumero(""),
+                        setTotal("");
+                    }}
                     className="text-sm text-gray-500 mt-1 hover:underline"
                   >
                     Cancelar
