@@ -28,9 +28,13 @@ export default function Dashboard() {
     const token = localStorage.getItem("token");
 
     try {
-      await api.post("/enviar", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      await api.post(
+        "/enviar",
+        {},
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
 
       // atualizar lista
       setFacturas((prev) =>

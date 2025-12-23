@@ -150,16 +150,14 @@ export default function AdminDashboard() {
                 <p className="font-semibold text-green-400">{s.user.name}</p>
                 <p className="text-sm text-slate-300">NIF: {s.user.nif}</p>
                 <p className="text-sm text-slate-300">Email: {s.user.email}</p>
-                <p className="text-sm text-slate-400 mt-2">
-                  Factura: {s.numero}
-                </p>
                 <p className="text-sm text-slate-400">
-                  Data: {new Date(s.date).toLocaleDateString()}
+                  Enviado em:{" "}
+                  {new Date(s.createdAt).toLocaleDateString("pt-PT")}
                 </p>
 
                 <div className="mt-4 text-right">
                   <p className="text-xl font-bold text-green-500">
-                    {totalPeriodo} STN
+                    {Number(s.total).toFixed(2)} STN
                   </p>
                 </div>
               </div>
@@ -213,7 +211,7 @@ export default function AdminDashboard() {
                 Data: {new Date(openModal.date).toLocaleDateString()}
               </p>
               <p className="text-2xl font-bold text-green-500 mt-4">
-                {totalPeriodo} STN
+                {Number(openModal.total).toFixed(2)} STN
               </p>
 
               <button className="mt-5 bg-green-600 hover:bg-green-700 text-white py-2 w-full rounded-xl cursor-pointer">
