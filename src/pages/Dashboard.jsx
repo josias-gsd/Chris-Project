@@ -24,6 +24,13 @@ export default function Dashboard() {
   const [total, setTotal] = useState("");
   const [editingFactura, setEditingFactura] = useState(null);
 
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user"); // se estiveres a guardar dados do usuário
+
+    window.location.href = "/";
+  };
+
   async function handleEnviarFacturas() {
     const token = localStorage.getItem("token");
 
@@ -76,7 +83,13 @@ export default function Dashboard() {
       console.error("Erro ao editar factura:", err);
     }
   }
-
+  /*useEffect(() => {
+  const token = localStorage.getItem("token");  quando alguem tenta acessar sem token
+  if (!token) {
+    window.location.href = "/login";
+  }
+}, []);
+*/
   async function handleDeleteFactura(id) {
     if (!confirm("Tem certeza que deseja eliminar esta factura?")) return;
 
@@ -294,7 +307,10 @@ export default function Dashboard() {
                     <button className="flex-1 flex items-center justify-center gap-2 bg-green-600 text-white py-2 rounded-xl cursor-pointer">
                       <User className="w-4 h-4" /> Editar Perfil
                     </button>
-                    <button className="flex items-center justify-center p-2 bg-red-100 text-red-600 rounded-xl cursor-pointer">
+                    <button
+                      onClick={handleLogout}
+                      className="flex items-center justify-center p-2 bg-red-100 text-red-600 rounded-xl cursor-pointer"
+                    >
                       <LogOut className="w-4 h-4" />
                     </button>
                   </div>
