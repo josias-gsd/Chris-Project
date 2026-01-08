@@ -1,5 +1,5 @@
 import "./Login.css";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import api from "../services/api";
 import {
@@ -11,6 +11,8 @@ import {
   Menu,
   LogOut,
   User,
+  X,
+  Edit3,
 } from "lucide-react";
 
 export default function Dashboard() {
@@ -22,14 +24,58 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [numero, setNumero] = useState("");
   const [total, setTotal] = useState("");
+  const [openEditProfile, setOpenEditProfile] = useState(false);
   const [editingFactura, setEditingFactura] = useState(null);
+  const [month, setMonth] = useState(new Date().getMonth());
+  const [year, setYear] = useState(new Date().getFullYear());
+  const [showMonthMenu, setShowMonthMenu] = useState(false);
 
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user"); // se estiveres a guardar dados do usuário
-
-    window.location.href = "/";
+  const monthMenuRef = useRef(null);
+  const months = [
+    "Janeiro",
+    "Fevereiro",
+    "Março",
+    "Abril",
+    "Maio",
+    "Junho",
+    "Julho",
+    "Agosto",
+    "Setembro",
+    "Outubro",
+    "Novembro",
+    "Dezembro",
+  ];
+  const profileData = {
+    foto: "https://i.pravatar.cc/100",
   };
+  const handleMonthChange = (direction) => {
+    setMonth((m) => {
+      let newMonth = direction === "prev" ? m - 1 : m + 1;
+      let newYear = year;
+      if (newMonth < 0) {
+        newMonth = 11;
+        newYear = year - 1;
+      } else if (newMonth > 11) {
+        newMonth = 0;
+        newYear = year + 1;
+      }
+      setYear(newYear);
+      return newMonth;
+    });
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        monthMenuRef.current &&
+        !monthMenuRef.current.contains(event.target)
+      ) {
+        setShowMonthMenu(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   async function handleEnviarFacturas() {
     const token = localStorage.getItem("token");
@@ -37,7 +83,10 @@ export default function Dashboard() {
     try {
       await api.post(
         "/enviar",
-        {},
+        {
+          month, // 0–11
+          year, // 2025
+        },
         {
           headers: { Authorization: `Bearer ${token}` },
         }
@@ -56,6 +105,13 @@ export default function Dashboard() {
       alert("Erro ao enviar facturas");
     }
   }
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user"); // se estiveres a guardar dados do usuário
+
+    window.location.href = "/";
+  };
 
   async function handleEditFactura() {
     try {
@@ -145,26 +201,30 @@ export default function Dashboard() {
 
   useEffect(() => {
     async function loadFacturas() {
+      setLoading(true);
+
+      // 🔥 LIMPA AS FACTURAS AO TROCAR O MÊS
+      setFacturas([]);
+
       try {
         const token = localStorage.getItem("token");
 
         const res = await api.get("/ver", {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+          headers: { Authorization: `Bearer ${token}` },
+          params: { month, year },
         });
 
-        console.log("FACTURAS DO BACKEND 👉", res.data); // 🔥 DEBUG
-        setFacturas(res.data);
+        setFacturas(Array.isArray(res.data) ? res.data : []);
       } catch (err) {
         console.error("Erro ao buscar facturas:", err);
+        setFacturas([]);
       } finally {
         setLoading(false);
       }
     }
 
     loadFacturas();
-  }, []);
+  }, [month, year]);
 
   useEffect(() => {
     async function loadUser() {
@@ -174,7 +234,6 @@ export default function Dashboard() {
           headers: { Authorization: `Bearer ${token}` },
         });
         setUser(res.data);
-        console.log(res.data);
       } catch (err) {
         console.error(err);
       }
@@ -190,7 +249,7 @@ export default function Dashboard() {
   return (
     <>
       {!user ? (
-        <p>Carregando...</p>
+        <p className="text-gray-400 text-center mt-4">Carregando...</p>
       ) : (
         <div
           className="w-screen h-screen bg-gray-100 flex overflow-hidden"
@@ -304,7 +363,10 @@ export default function Dashboard() {
                     </p>
                   </div>
                   <div className="flex gap-2 mt-4">
-                    <button className="flex-1 flex items-center justify-center gap-2 bg-green-600 text-white py-2 rounded-xl cursor-pointer">
+                    <button
+                      className="flex-1 flex items-center justify-center gap-2 bg-green-600 text-white py-2 rounded-xl cursor-pointer"
+                      onClick={() => setOpenEditProfile(true)}
+                    >
                       <User className="w-4 h-4" /> Editar Perfil
                     </button>
                     <button
@@ -329,6 +391,85 @@ export default function Dashboard() {
                 <p className="text-gray-700 text-lg">
                   Olá, <span className="font-semibold"> {user.name}</span> 👋
                 </p>
+
+                <div className="flex justify-center items-center gap-4 my-6 ">
+                  <button
+                    onClick={() => handleMonthChange("prev")}
+                    className="text-green-800 hover:text-green-900 text-2xl font-semibold cursor-pointer"
+                  >
+                    ‹
+                  </button>
+
+                  <div className="relative" ref={monthMenuRef}>
+                    <button
+                      onClick={() => setShowMonthMenu((v) => !v)}
+                      className="
+        px-5 py-2
+        rounded-full
+        border border-green-700
+        text-green-800
+        text-sm
+        font-medium
+        flex items-center justify-center gap-2
+        w-[200px]
+        bg-white
+        shadow-sm
+        hover:bg-green-50
+        transition cursor-pointer
+      "
+                    >
+                      <span className="flex-1 text-center truncate">
+                        {months[month]}, {year}
+                      </span>
+                      <ChevronDown size={16} className="text-green-700" />
+                    </button>
+
+                    {showMonthMenu && (
+                      <div
+                        className="
+          absolute top-11 left-1/2 -translate-x-1/2
+          bg-white
+          border border-green-200
+          rounded-xl
+          shadow-xl
+          z-50
+          w-[200px]
+          max-h-60
+          overflow-y-auto
+        "
+                      >
+                        {months.map((m, i) => (
+                          <button
+                            key={m}
+                            onClick={() => {
+                              setMonth(i);
+                              setShowMonthMenu(false);
+                            }}
+                            className="
+              w-full
+              px-4 py-2
+              text-sm
+              text-gray-700
+              hover:bg-green-100
+              hover:text-green-900
+              transition
+              text-center cursor-pointer
+            "
+                          >
+                            {m}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <button
+                    onClick={() => handleMonthChange("next")}
+                    className="text-green-800 hover:text-green-900 text-2xl font-semibold cursor-pointer"
+                  >
+                    ›
+                  </button>
+                </div>
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
@@ -471,6 +612,129 @@ export default function Dashboard() {
                     className="text-sm text-gray-500 mt-1 hover:underline"
                   >
                     Cancelar
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+          {/* EDIT PROFILE MODAL */}
+          {openEditProfile && (
+            <div
+              className="fixed inset-0 bg-black/80 flex items-center justify-center z-50"
+              onClick={() => setOpenEditProfile(false)}
+            >
+              <div
+                className="bg-green-50 rounded-2xl w-[450px] max-h-[80vh] overflow-y-auto relative shadow-lg"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="sticky top-0 bg-green-50 p-6 rounded-t-2xl">
+                  <button
+                    className="absolute top-4 right-4 text-black hover:text-gray-700"
+                    onClick={() => setOpenEditProfile(false)}
+                  >
+                    <X size={20} />
+                  </button>
+                  <h3 className="text-2xl font-bold text-center text-green-800">
+                    Editar Perfil
+                  </h3>
+                </div>
+
+                <div className="flex flex-col items-center gap-4 my-4">
+                  <img
+                    src={profileData.foto}
+                    alt="Foto do usuário"
+                    className="w-20 h-20 rounded-full border-2 border-green-600"
+                  />
+                  <button className="text-green-800 font-medium hover:underline">
+                    Alterar Foto
+                  </button>
+                </div>
+
+                <div className="flex flex-col gap-4 px-6 pb-20">
+                  <div className="flex flex-col">
+                    <label className="text-green-800 font-medium mb-1">
+                      Nome
+                    </label>
+                    <input
+                      type="text"
+                      defaultValue={user.name}
+                      className="p-3 border border-green-400 rounded-xl focus:ring-2 focus:ring-green-500 text-black bg-transparent"
+                    />
+                  </div>
+                  <div className="flex flex-col">
+                    <label className="text-green-800 font-medium mb-1">
+                      Contacto
+                    </label>
+                    <input
+                      type="text"
+                      defaultValue={user.contacto}
+                      className="p-3 border border-green-400 rounded-xl focus:ring-2 focus:ring-green-500 text-black bg-transparent"
+                    />
+                  </div>
+                  <div className="flex flex-col">
+                    <label className="text-green-800 font-medium mb-1">
+                      NIF
+                    </label>
+                    <input
+                      type="text"
+                      defaultValue={user.nif}
+                      className="p-3 border border-green-400 rounded-xl focus:ring-2 focus:ring-green-500 text-black bg-transparent"
+                    />
+                  </div>
+                  <div className="flex flex-col">
+                    <label className="text-green-800 font-medium mb-1">
+                      Email
+                    </label>
+                    <input
+                      type="email"
+                      defaultValue={user.email}
+                      className="p-3 border border-green-400 rounded-xl focus:ring-2 focus:ring-green-500 text-black bg-transparent"
+                    />
+                  </div>
+                  <div className="flex flex-col">
+                    <label className="text-green-800 font-medium mb-1">
+                      Descrição
+                    </label>
+                    <input
+                      type="text"
+                      defaultValue={user.descricao}
+                      className="p-3 border border-green-400 rounded-xl focus:ring-2 focus:ring-green-500 text-black bg-transparent"
+                    />
+                  </div>
+                  <div className="flex flex-col">
+                    <label className="text-green-800 font-medium mb-1">
+                      Regime
+                    </label>
+                    <div className="flex gap-3 text-black">
+                      {["Isento", "1%", "2%", "5%", "15%"].map((r) => (
+                        <label key={r} className="flex items-center gap-1">
+                          <input
+                            type="radio"
+                            name="regime"
+                            value={r}
+                            className="accent-green-600"
+                            defaultChecked={user.regime === r}
+                          />{" "}
+                          {r}
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="flex flex-col">
+                    <label className="text-green-800 font-medium mb-1">
+                      Serie
+                    </label>
+                    <input
+                      type="text"
+                      defaultValue={user.serie}
+                      className="p-3 border border-green-400 rounded-xl focus:ring-2 focus:ring-green-500 text-black bg-transparent"
+                    />
+                  </div>
+                </div>
+
+                <div className="sticky bottom-0 bg-green-50 p-6 rounded-b-2xl">
+                  <button className="bg-green-600 hover:bg-green-700 text-white py-2 w-full rounded-xl">
+                    Salvar Alterações
                   </button>
                 </div>
               </div>

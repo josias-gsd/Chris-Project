@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import "./Login.css";
 
 export default function RegisterPage() {
+  const [regime, setRegime] = useState("Isento");
   const inputNome = useRef();
   const inputEmail = useRef();
   const inputNif = useRef();
@@ -26,7 +27,7 @@ export default function RegisterPage() {
       formData.append("contacto", inputContacto.current.value);
       formData.append("serie", inputSerie.current.value);
       formData.append("descricao", inputDescricao.current.value);
-      formData.append("regime", inputRegime.current.checked);
+      formData.append("regime", regime); // string
 
       const res = await api.post("/cadastrar", formData, {
         headers: { "Content-Type": "application/json" },
@@ -149,15 +150,17 @@ export default function RegisterPage() {
           {/* Regime */}
           <div>
             <label className="text-green-700 font-medium">Regime</label>
-            <div className="grid grid-cols-2 gap-2 mt-2 text-black">
+            <div className="mt-2 grid grid-cols-2 gap-2 text-black">
               {["Isento", "1%", "2%", "5%", "15%"].map((item, idx) => (
                 <label
                   key={idx}
                   className="flex items-center gap-2 bg-gray-100 p-2 rounded-lg cursor-pointer hover:bg-gray-200"
                 >
                   <input
-                    type="checkbox"
-                    ref={inputRegime}
+                    type="radio"
+                    name="regime"
+                    value={item}
+                    onChange={(e) => setRegime(e.target.value)} // cria um state: const [regime, setRegime] = useState("Isento");
                     className="w-4 h-4 text-green-600"
                   />
                   <span>{item}</span>

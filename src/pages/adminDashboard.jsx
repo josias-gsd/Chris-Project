@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import {
   Search,
@@ -16,6 +16,55 @@ export default function AdminDashboard() {
   const [openModal, setOpenModal] = useState(null);
   const [submissions, setSubmissions] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [month, setMonth] = useState(new Date().getMonth());
+  const [year, setYear] = useState(new Date().getFullYear());
+  const [showMonthMenu, setShowMonthMenu] = useState(false);
+
+  const monthMenuRef = useRef(null);
+  const months = [
+    "Janeiro",
+    "Fevereiro",
+    "Março",
+    "Abril",
+    "Maio",
+    "Junho",
+    "Julho",
+    "Agosto",
+    "Setembro",
+    "Outubro",
+    "Novembro",
+    "Dezembro",
+  ];
+
+  const handleMonthChange = (direction) => {
+    setMonth((m) => {
+      let newMonth = direction === "prev" ? m - 1 : m + 1;
+      let newYear = year;
+      if (newMonth < 0) {
+        newMonth = 11;
+        newYear = year - 1;
+      } else if (newMonth > 11) {
+        newMonth = 0;
+        newYear = year + 1;
+      }
+      setYear(newYear);
+      return newMonth;
+    });
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        monthMenuRef.current &&
+        !monthMenuRef.current.contains(event.target)
+      ) {
+        setShowMonthMenu(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
   const totalPeriodo = submissions
     .reduce((acc, f) => acc + Number(f.total), 0)
     .toFixed(2);
@@ -27,19 +76,21 @@ export default function AdminDashboard() {
     async function loadSubmissions() {
       try {
         const token = localStorage.getItem("token");
-        const res = await api.get("/admin/envios", {
+        console.log("mês,ano:", month, year);
+        const res = await api.get("admin/envios", {
           headers: { Authorization: `Bearer ${token}` },
+          params: { month: month, year: year }, // mês e ano selecionados
         });
-        setSubmissions(res.data); // salva os dados reais
+        setSubmissions(Array.isArray(res.data) ? res.data : []);
       } catch (err) {
         console.error("Erro ao buscar facturas do admin:", err);
+        setSubmissions([]); // evita quebrar o map
       } finally {
         setLoading(false);
       }
     }
-
     loadSubmissions();
-  }, []);
+  }, [month, year]);
 
   if (loading) return <p className="text-white p-6">Carregando dados...</p>;
 
@@ -128,7 +179,47 @@ export default function AdminDashboard() {
             <span className="font-semibold text-green-400">Administrador</span>{" "}
             👋
           </p>
-
+          <div className="flex items-center justify-center gap-3">
+            <button
+              className="text-slate-300 hover:text-white cursor-pointer text-2xl"
+              onClick={() => handleMonthChange("prev")}
+            >
+              ‹
+            </button>
+            <div className="relative" ref={monthMenuRef}>
+              <button
+                onClick={() => setShowMonthMenu((v) => !v)}
+                className="px-4 py-1 rounded-full border border-green-600 text-green-400 text-sm flex items-center justify-center gap-2 cursor-pointer w-[180px] truncate"
+              >
+                <span className="flex-1 text-center truncate">
+                  {months[month]}, {year}
+                </span>
+                <ChevronDown size={16} className="flex-shrink-0" />
+              </button>
+              {showMonthMenu && (
+                <div className="absolute top-9 left-1/2 -translate-x-1/2 bg-slate-900 rounded-xl shadow-lg p-3 flex flex-col gap-2 z-50 w-[180px]">
+                  {months.map((m, i) => (
+                    <button
+                      key={m}
+                      onClick={() => {
+                        setMonth(i);
+                        setShowMonthMenu(false);
+                      }}
+                      className="px-3 py-1 rounded-lg hover:bg-slate-700 text-sm text-left w-full text-center truncate"
+                    >
+                      {m}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <button
+              className="text-slate-300 hover:text-white cursor-pointer text-2xl"
+              onClick={() => handleMonthChange("next")}
+            >
+              ›
+            </button>
+          </div>
           <div className="flex justify-between items-center mb-4">
             <span></span>
             <h3 className="text-lg font-semibold text-slate-200">
